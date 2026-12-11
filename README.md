@@ -27,6 +27,7 @@ El sistema combina:
 10. [Operacion y mantenimiento](#10-operacion-y-mantenimiento)
 11. [Solucion de problemas](#11-solucion-de-problemas)
 12. [Migracion desde la version anterior](#12-migracion-desde-la-version-anterior)
+13. [Licencia](#13-licencia)
 
 ---
 
@@ -181,6 +182,7 @@ claves en ingles mostradas arriba.
 ```
 .
 |-- README.md                     Este documento
+|-- LICENSE                       Licencia MIT
 |-- docker-compose.yml            n8n + servidor MCP + ngrok
 |-- .env.example                  Plantilla de configuracion (copiar a .env)
 |-- chatgpt-plugin/
@@ -399,3 +401,7 @@ catalogo. Para migrar:
    como `legado` (solo lectura) y muestra al final el numero de requisitos de cada uno, que debe
    coincidir con las tablas antiguas. Las tablas antiguas no se modifican.
 3. Desactiva el workflow antiguo de n8n antes de publicar el nuevo, ya que comparten rutas.
+
+## 13. Licencia
+
+Distribuido bajo la licencia MIT. Consulta el archivo [LICENSE](LICENSE).
