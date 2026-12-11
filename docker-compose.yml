@@ -1,0 +1,57 @@
+# Peter MCP: n8n (privado) + servidor MCP + tunel ngrok con dominio fijo.
+# Solo el servidor MCP se publica en Internet, a traves de ngrok.
+# n8n y el MCP quedan accesibles unicamente desde este PC (127.0.0.1).
+# Variables en .env (plantilla: .env.example). MariaDB ya no es necesaria.
+name: peter
+
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:${N8N_VERSION:?Define N8N_VERSION en .env}
+    container_name: n8n
+    ports:
+      - "127.0.0.1:5678:5678"
+    environment:
+      - GENERIC_TIMEZONE=${GENERIC_TIMEZONE:-Europe/Madrid}
+      - TZ=${GENERIC_TIMEZONE:-Europe/Madrid}
+      - N8N_ENCRYPTION_KEY=${N8N_ENCRYPTION_KEY:?Define N8N_ENCRYPTION_KEY en .env}
+      - N8N_HOST=localhost
+      - N8N_PROTOCOL=http
+      - WEBHOOK_URL=http://localhost:5678/
+      - N8N_BLOCK_ENV_ACCESS_IN_NODE=true
+      - N8N_DIAGNOSTICS_ENABLED=false
+      - N8N_PERSONALIZATION_ENABLED=false
+    volumes:
+      - n8n_data:/home/node/.n8n
+    restart: unless-stopped
+
+  mcp:
+    build: ./mcp-server
+    container_name: peter-mcp
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      PUBLIC_BASE_URL: https://${NGROK_DOMAIN:?Define NGROK_DOMAIN en .env}
+      MCP_PATH: ${MCP_PATH:-/mcp}
+      N8N_BASE_URL: http://n8n:5678
+      N8N_WEBHOOK_SECRET: ${N8N_WEBHOOK_SECRET:?Define N8N_WEBHOOK_SECRET en .env}
+      DOWNLOAD_SIGNING_KEY: ${DOWNLOAD_SIGNING_KEY:?Define DOWNLOAD_SIGNING_KEY en .env}
+      DOWNLOAD_TTL_SECONDS: ${DOWNLOAD_TTL_SECONDS:-600}
+      RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-60}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    depends_on:
+      - n8n
+    restart: unless-stopped
+
+  ngrok:
+    image: ngrok/ngrok:latest
+    container_name: peter-ngrok
+    command: ["http", "--url=${NGROK_DOMAIN}", "mcp:8000"]
+    environment:
+      NGROK_AUTHTOKEN: ${NGROK_AUTHTOKEN:?Define NGROK_AUTHTOKEN en .env}
+    depends_on:
+      mcp:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  n8n_data:

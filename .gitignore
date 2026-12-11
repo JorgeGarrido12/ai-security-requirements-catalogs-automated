@@ -1,0 +1,50 @@
+# --- Archivos y carpetas que no deben subirse ---
+
+# Entornos virtuales
+venv/
+.env
+.env.*
+*.env
+
+# Archivos con credenciales o datos sensibles
+secrets.json
+*.key
+*.pem
+*.crt
+*credenciales*.json
+*Credenciales*.json
+*credenciales*
+*password*
+*token*
+*apiKey*
+# Pero permitir subir otros .json seguros (workflows, esquemas, etc.)
+!*.json
+# Plantilla de variables (sin secretos) y codigo del servidor MCP
+!.env.example
+!mcp-server/peter_mcp/download_tokens.py
+
+# Archivos temporales o de sistema
+__pycache__/
+*.pyc
+*.pyo
+*.log
+.DS_Store
+*.tmp
+
+# Ficheros específicos del proyecto
+mysql-init/
+*.sqlite
+*.db
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Backups
+*.bak
+*.old
+
+# Archivos concretos
+docs.txt
+
+# Workflow de n8n generado con la URL real de Supabase (scripts/generar_workflow.py)
+Workflows/*.local.json

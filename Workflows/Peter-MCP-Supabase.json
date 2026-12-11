@@ -1,0 +1,1538 @@
+{
+  "name": "Peter MCP - Supabase v2 (catalogos)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Listar Catalogos\nPOST peter/catalogos/listar (solo desde el servidor MCP, cabecera X-Peter-Key)",
+        "height": 100,
+        "width": 460
+      },
+      "id": "6ea7ea0f-4a92-4e8f-b3fa-f4dd3938b0f2",
+      "name": "Nota Listar Catalogos",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "peter/catalogos/listar",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "baa69129-3d65-45b9-9e75-e1628960cd9e",
+      "name": "Webhook Listar Catalogos",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "11efd513-d691-495c-a055-83bb6d7f8cd5",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REEMPLAZAR",
+          "name": "Peter MCP - Header Auth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Configuracion no secreta generada por scripts/generar_workflow.py\nconst SUPABASE_REST = 'https://TU-PROYECTO.supabase.co/rest/v1';\nconst NOMBRE_RE = /^[A-Za-z0-9][A-Za-z0-9_-]{2,62}$/;\nconst COLUMNAS = ['requerimiento_id','descripcion','referencia_normativa','prioridad','justificacion',\n  'metodo_validacion','dependencias_exclusiones','categoria','ejemplo_practico','criterios_validacion'];\nconst fail = (error) => [{ json: { valid: false, error } }];\nconst body = $input.first().json.body || {};\n\nreturn [{ json: {\n  valid: true,\n  url: `${SUPABASE_REST}/catalogos_resumen?select=nombre,descripcion,formato,estado,solo_lectura,revision,motivo_estado,creado_en,total_requisitos&order=nombre.asc`,\n} }];\n"
+      },
+      "id": "48ffb821-ebcf-4efd-89e5-d1bd76f46666",
+      "name": "Validar Listar Catalogos",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "70259235-db24-4ddf-a93d-64b89f0679a5",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "56b9b5d8-3317-4de2-a53b-dcae134d881d",
+      "name": "Valido Listar Catalogos",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "50a73cf1-0ced-471d-b009-857300c71dfb",
+      "name": "Supabase Listar Catalogos",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        -100
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "REEMPLAZAR",
+          "name": "Supabase CatalogoRequisitos"
+        }
+      },
+      "onError": "continueErrorOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 400
+        },
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ error: $json.error }) }}"
+      },
+      "id": "3ab17381-7c58-45fe-9b89-3dc29658ca00",
+      "name": "400 Listar Catalogos",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        660,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 502
+        },
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ error: 'Supabase rechazo la operacion: ' + (($json.error && ($json.error.message || $json.error.description)) || 'sin detalle') }) }}"
+      },
+      "id": "a5bd924a-331b-46ab-b8ec-e08c6bc745b0",
+      "name": "502 Listar Catalogos",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        900,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Agrupa las filas devueltas por Supabase (una por item) en una sola respuesta.\nconst filas = $input.all().map((i) => i.json).filter((r) => r && r['nombre'] !== undefined);\nreturn [{ json: { catalogos: filas } }];\n"
+      },
+      "id": "280e1500-afd4-4b9a-8fec-79dfd3a05852",
+      "name": "Empaquetar Listar Catalogos",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        900,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 200
+        },
+        "respondWith": "firstIncomingItem"
+      },
+      "id": "a905906e-9be3-4bc0-a977-75db5a4201b1",
+      "name": "OK Listar Catalogos",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1120,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Crear Catalogo\nPOST peter/catalogos/crear (solo desde el servidor MCP, cabecera X-Peter-Key)",
+        "height": 100,
+        "width": 460
+      },
+      "id": "9532b5e0-d3e0-4a3b-9bba-6815bef17ee4",
+      "name": "Nota Crear Catalogo",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "peter/catalogos/crear",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "fa9ad83b-7846-4f34-9ba8-d6b7bc2581dc",
+      "name": "Webhook Crear Catalogo",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        600
+      ],
+      "webhookId": "8a978515-59c1-4bb7-97a4-3268c9adb81d",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REEMPLAZAR",
+          "name": "Peter MCP - Header Auth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Configuracion no secreta generada por scripts/generar_workflow.py\nconst SUPABASE_REST = 'https://TU-PROYECTO.supabase.co/rest/v1';\nconst NOMBRE_RE = /^[A-Za-z0-9][A-Za-z0-9_-]{2,62}$/;\nconst COLUMNAS = ['requerimiento_id','descripcion','referencia_normativa','prioridad','justificacion',\n  'metodo_validacion','dependencias_exclusiones','categoria','ejemplo_practico','criterios_validacion'];\nconst fail = (error) => [{ json: { valid: false, error } }];\nconst body = $input.first().json.body || {};\n\nif (typeof body.nombre !== 'string' || !NOMBRE_RE.test(body.nombre)) return fail('Nombre de catalogo invalido');\nconst descripcion = typeof body.descripcion === 'string' ? body.descripcion.trim() : '';\nif (descripcion.length < 1 || descripcion.length > 500) return fail('descripcion debe tener entre 1 y 500 caracteres');\n// formato y solo_lectura no se aceptan desde fuera: se aplican los valores por defecto (ai-sec-v1, editable).\nreturn [{ json: {\n  valid: true,\n  url: `${SUPABASE_REST}/catalogos`,\n  payload: { nombre: body.nombre, descripcion },\n} }];\n"
+      },
+      "id": "8396383b-508a-4f62-9bd2-99696cb1eba3",
+      "name": "Validar Crear Catalogo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        600
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3009c404-fe78-4137-8e90-0c92462d96d4",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "7c2817ab-f225-4df7-86b5-5547f94b925c",
+      "name": "Valido Crear Catalogo",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        600
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ JSON.stringify($json.payload) }}"
+      },
+      "id": "f208fe39-47b7-47c5-a297-993273ec9343",
+      "name": "Supabase Crear Catalogo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        500
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "REEMPLAZAR",
+          "name": "Supabase CatalogoRequisitos"
+        }
+      },
+      "onError": "continueErrorOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 400
+        },
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ error: $json.error }) }}"
+      },
+      "id": "d2a2292c-cb94-4682-8727-03c380f5d48f",
+      "name": "400 Crear Catalogo",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        660,
+        720
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 502
+        },
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ error: 'Supabase rechazo la operacion: ' + (($json.error && ($json.error.message || $json.error.description)) || 'sin detalle') }) }}"
+      },
+      "id": "7d1e5162-0116-4cf3-a2b9-76998c71db5e",
+      "name": "502 Crear Catalogo",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        900,
+        620
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Agrupa las filas devueltas por Supabase (una por item) en una sola respuesta.\nconst filas = $input.all().map((i) => i.json).filter((r) => r && r['nombre'] !== undefined);\nreturn [{ json: { catalogos: filas } }];\n"
+      },
+      "id": "17979924-4168-4615-ae23-95d9e55456fb",
+      "name": "Empaquetar Crear Catalogo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        900,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 200
+        },
+        "respondWith": "firstIncomingItem"
+      },
+      "id": "04cabf71-92ae-48a7-88cd-f15d1fccb529",
+      "name": "OK Crear Catalogo",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1120,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Estado Catalogo\nPOST peter/catalogos/estado (solo desde el servidor MCP, cabecera X-Peter-Key)",
+        "height": 100,
+        "width": 460
+      },
+      "id": "7ab985de-f823-41eb-84d2-2fc590f5a28a",
+      "name": "Nota Estado Catalogo",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        2860
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "peter/catalogos/estado",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "8b7e61a0-bf52-470a-a67b-a7495e1ae0c0",
+      "name": "Webhook Estado Catalogo",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        3000
+      ],
+      "webhookId": "13d6f9d2-4eed-494d-9dfc-a48cad430006",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REEMPLAZAR",
+          "name": "Peter MCP - Header Auth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Configuracion no secreta generada por scripts/generar_workflow.py\nconst SUPABASE_REST = 'https://TU-PROYECTO.supabase.co/rest/v1';\nconst NOMBRE_RE = /^[A-Za-z0-9][A-Za-z0-9_-]{2,62}$/;\nconst COLUMNAS = ['requerimiento_id','descripcion','referencia_normativa','prioridad','justificacion',\n  'metodo_validacion','dependencias_exclusiones','categoria','ejemplo_practico','criterios_validacion'];\nconst fail = (error) => [{ json: { valid: false, error } }];\nconst body = $input.first().json.body || {};\n\nif (typeof body.catalogo !== 'string' || !NOMBRE_RE.test(body.catalogo)) return fail('Nombre de catalogo invalido');\nconst catalogo = encodeURIComponent(body.catalogo);\n\n// Terminar o reabrir: lo resuelve la funcion peter_cambiar_estado de la base de datos, que valida\n// el motivo, aumenta la revision y registra el evento en catalogos_eventos.\nif (!['abierto', 'terminado'].includes(body.estado)) return fail('estado debe ser abierto o terminado');\nconst motivo = typeof body.motivo === 'string' ? body.motivo.trim() : '';\nif (motivo.length > 1000) return fail('motivo no puede superar 1000 caracteres');\nif (body.estado === 'abierto' && motivo.length < 20) return fail('Para reabrir hay que indicar el motivo (minimo 20 caracteres)');\nreturn [{ json: {\n  valid: true,\n  url: `${SUPABASE_REST}/rpc/peter_cambiar_estado`,\n  payload: { p_catalogo: body.catalogo, p_estado: body.estado, p_motivo: motivo || null },\n} }];\n"
+      },
+      "id": "ce865924-a0a8-4ecc-9faa-9eba64a39790",
+      "name": "Validar Estado Catalogo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        3000
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c87f41da-a0a2-4776-b554-c41e828e6167",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "908fc6e3-aeaa-46f6-941c-4935ceb06ef0",
+      "name": "Valido Estado Catalogo",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        3000
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ JSON.stringify($json.payload) }}"
+      },
+      "id": "590a2b83-aec3-440f-b355-37c77b0c1e24",
+      "name": "Supabase Estado Catalogo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        2900
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "REEMPLAZAR",
+          "name": "Supabase CatalogoRequisitos"
+        }
+      },
+      "onError": "continueErrorOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 400
+        },
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ error: $json.error }) }}"
+      },
+      "id": "b58e4c63-bb4f-43fb-bf86-652e0ad3c645",
+      "name": "400 Estado Catalogo",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        660,
+        3120
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 502
+        },
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ error: 'Supabase rechazo la operacion: ' + (($json.error && ($json.error.message || $json.error.description)) || 'sin detalle') }) }}"
+      },
+      "id": "7aeaeb88-a3f9-418a-997b-a80e6f399dad",
+      "name": "502 Estado Catalogo",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        900,
+        3020
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Agrupa las filas devueltas por Supabase (una por item) en una sola respuesta.\nconst filas = $input.all().map((i) => i.json).filter((r) => r && r['nombre'] !== undefined);\nreturn [{ json: { catalogos: filas } }];\n"
+      },
+      "id": "b76bfe90-e67c-46b4-9b31-eed11991701c",
+      "name": "Empaquetar Estado Catalogo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        900,
+        2840
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 200
+        },
+        "respondWith": "firstIncomingItem"
+      },
+      "id": "84671fba-17c3-4e92-bcfc-f4a7991e3202",
+      "name": "OK Estado Catalogo",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1120,
+        2840
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Subir\nPOST peter/requisitos/subir (solo desde el servidor MCP, cabecera X-Peter-Key)",
+        "height": 100,
+        "width": 460
+      },
+      "id": "fda9afcc-492d-4b73-8422-6d23f64bed9c",
+      "name": "Nota Subir",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        1060
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "peter/requisitos/subir",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "cde9fbeb-150c-46f4-81bf-1528071d8301",
+      "name": "Webhook Subir",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        1200
+      ],
+      "webhookId": "48b4a5b7-9380-4e95-ba2a-38855ca91461",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REEMPLAZAR",
+          "name": "Peter MCP - Header Auth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Configuracion no secreta generada por scripts/generar_workflow.py\nconst SUPABASE_REST = 'https://TU-PROYECTO.supabase.co/rest/v1';\nconst NOMBRE_RE = /^[A-Za-z0-9][A-Za-z0-9_-]{2,62}$/;\nconst COLUMNAS = ['requerimiento_id','descripcion','referencia_normativa','prioridad','justificacion',\n  'metodo_validacion','dependencias_exclusiones','categoria','ejemplo_practico','criterios_validacion'];\nconst fail = (error) => [{ json: { valid: false, error } }];\nconst body = $input.first().json.body || {};\n\nif (typeof body.catalogo !== 'string' || !NOMBRE_RE.test(body.catalogo)) return fail('Nombre de catalogo invalido');\nconst catalogo = encodeURIComponent(body.catalogo);\n\nconst ID_RE = /^AI-SEC-(BAC|CRY|INJ|ISD|SMC|VOC|IAF|SDI|SLM|SSR)-\\d{3}$/;\nconst MAX = 50;\nconst filas = body.requisitos;\nif (!Array.isArray(filas) || filas.length === 0 || filas.length > MAX) {\n  return fail(`requisitos debe ser una lista de 1 a ${MAX} elementos`);\n}\nfor (const [i, f] of filas.entries()) {\n  if (typeof f !== 'object' || f === null || Array.isArray(f)) return fail(`Elemento ${i}: no es un objeto`);\n  const extra = Object.keys(f).filter((k) => !COLUMNAS.includes(k));\n  if (extra.length) return fail(`Elemento ${i}: columnas no permitidas: ${extra.join(', ')}`);\n  if (!ID_RE.test(f.requerimiento_id || '')) return fail(`Elemento ${i}: requerimiento_id invalido`);\n  for (const [k, v] of Object.entries(f)) {\n    if (typeof v !== 'string') return fail(`Elemento ${i}: ${k} debe ser texto`);\n  }\n}\nreturn [{ json: {\n  valid: true,\n  total: filas.length,\n  payload: filas.map((f) => ({ ...f, catalogo: body.catalogo })),\n  url: `${SUPABASE_REST}/requisitos_catalogo?on_conflict=catalogo,requerimiento_id`,\n} }];\n"
+      },
+      "id": "0744aebb-c18c-40d4-91d8-2b90627af4dc",
+      "name": "Validar Subir",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        1200
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b73080bf-aa4d-4d5c-bf35-68dfacf878b3",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "96a135fb-ed44-4ae2-b642-1714b24a0b39",
+      "name": "Valido Subir",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        1200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Prefer",
+              "value": "resolution=merge-duplicates,return=minimal"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ JSON.stringify($json.payload) }}"
+      },
+      "id": "455e8940-aaf1-4294-8814-06b2071c1ce0",
+      "name": "Supabase Subir",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        1100
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "REEMPLAZAR",
+          "name": "Supabase CatalogoRequisitos"
+        }
+      },
+      "onError": "continueErrorOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 400
+        },
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ error: $json.error }) }}"
+      },
+      "id": "68ac4a5e-1ce5-4802-8a79-21037b3d6aa3",
+      "name": "400 Subir",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        660,
+        1320
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 502
+        },
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ error: 'Supabase rechazo la operacion: ' + (($json.error && ($json.error.message || $json.error.description)) || 'sin detalle') }) }}"
+      },
+      "id": "1732b096-1ff3-42f1-b063-de8e79cd73be",
+      "name": "502 Subir",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        900,
+        1220
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 200
+        },
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ resultado: 'ok', registros_procesados: $('Validar Subir').first().json.total }) }}"
+      },
+      "id": "9c2aa24f-4e96-4fda-a521-51b0bd6fdb18",
+      "name": "OK Subir",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        900,
+        1040
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Consultar\nPOST peter/requisitos/consultar (solo desde el servidor MCP, cabecera X-Peter-Key)",
+        "height": 100,
+        "width": 460
+      },
+      "id": "06f2a06a-b7cd-466f-910c-f48be0d8cc9c",
+      "name": "Nota Consultar",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        1660
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "peter/requisitos/consultar",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "e55e75fa-314d-4319-9700-05a5ea13fb5f",
+      "name": "Webhook Consultar",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        1800
+      ],
+      "webhookId": "371e1520-ecb9-4d2d-8dc0-16f2c803ba31",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REEMPLAZAR",
+          "name": "Peter MCP - Header Auth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Configuracion no secreta generada por scripts/generar_workflow.py\nconst SUPABASE_REST = 'https://TU-PROYECTO.supabase.co/rest/v1';\nconst NOMBRE_RE = /^[A-Za-z0-9][A-Za-z0-9_-]{2,62}$/;\nconst COLUMNAS = ['requerimiento_id','descripcion','referencia_normativa','prioridad','justificacion',\n  'metodo_validacion','dependencias_exclusiones','categoria','ejemplo_practico','criterios_validacion'];\nconst fail = (error) => [{ json: { valid: false, error } }];\nconst body = $input.first().json.body || {};\n\nif (typeof body.catalogo !== 'string' || !NOMBRE_RE.test(body.catalogo)) return fail('Nombre de catalogo invalido');\nconst catalogo = encodeURIComponent(body.catalogo);\n\nconst SELECT = {\n  ids: 'requerimiento_id',\n  resumen: 'requerimiento_id,descripcion,categoria,referencia_normativa',\n  completo: COLUMNAS.join(',') + ',version,revision_catalogo,fecha_creacion,fecha_actualizacion',\n};\nconst CATEGORIAS = ['Broken Access Control','Cryptographic Failures','Injection','Insecure Design',\n  'Security Misconfiguration','Vulnerable and Outdated Components','Identification and Authentication Failures',\n  'Software and Data Integrity Failures','Security Logging and Monitoring Failures','Server-Side Request Forgery (SSRF)'];\nconst modo = body.modo || 'resumen';\nif (!(modo in SELECT)) return fail('modo debe ser ids, resumen o completo');\nconst limite = Number.isInteger(body.limite) ? body.limite : 100;\nconst desplazamiento = Number.isInteger(body.desplazamiento) ? body.desplazamiento : 0;\nif (limite < 1 || limite > 1000) return fail('limite debe estar entre 1 y 1000');\nif (desplazamiento < 0 || desplazamiento > 1000000) return fail('desplazamiento fuera de rango');\nlet filtro = '';\nif (body.categoria !== undefined && body.categoria !== null) {\n  if (!CATEGORIAS.includes(body.categoria)) return fail('categoria no valida');\n  filtro = `&categoria=eq.${encodeURIComponent(body.categoria)}`;\n}\nreturn [{ json: {\n  valid: true,\n  url: `${SUPABASE_REST}/requisitos_catalogo?catalogo=eq.${catalogo}&select=${SELECT[modo]}`\n    + `&order=requerimiento_id.asc&limit=${limite}&offset=${desplazamiento}${filtro}`,\n} }];\n"
+      },
+      "id": "d03cfc80-8445-459a-bd00-b860b96a20e6",
+      "name": "Validar Consultar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        1800
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "51c28403-2585-47d4-a952-3082ea1bb0e2",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "0b8cbf41-a69b-4232-b263-e07f6502d709",
+      "name": "Valido Consultar",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        1800
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "5ba09346-3939-4e4e-9533-a3179b42b4f4",
+      "name": "Supabase Consultar",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        1700
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "REEMPLAZAR",
+          "name": "Supabase CatalogoRequisitos"
+        }
+      },
+      "onError": "continueErrorOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 400
+        },
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ error: $json.error }) }}"
+      },
+      "id": "330176a0-051f-40e6-91df-6319ca86d760",
+      "name": "400 Consultar",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        660,
+        1920
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 502
+        },
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ error: 'Supabase rechazo la operacion: ' + (($json.error && ($json.error.message || $json.error.description)) || 'sin detalle') }) }}"
+      },
+      "id": "68c0579c-3291-41e9-8d6c-4878dac81d59",
+      "name": "502 Consultar",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        900,
+        1820
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Agrupa las filas devueltas por Supabase (una por item) en una sola respuesta.\nconst filas = $input.all().map((i) => i.json).filter((r) => r && r['requerimiento_id'] !== undefined);\nreturn [{ json: { requisitos: filas } }];\n"
+      },
+      "id": "35ff45ec-8ed9-486f-b7aa-888b784d4624",
+      "name": "Empaquetar Consultar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        900,
+        1640
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 200
+        },
+        "respondWith": "firstIncomingItem"
+      },
+      "id": "76f33c44-6142-4375-a480-af7bcc5f0bae",
+      "name": "OK Consultar",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1120,
+        1640
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Historial\nPOST peter/requisitos/historial (solo desde el servidor MCP, cabecera X-Peter-Key)",
+        "height": 100,
+        "width": 460
+      },
+      "id": "a62f32fe-bd33-438a-839e-fb38763b6409",
+      "name": "Nota Historial",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        2260
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "peter/requisitos/historial",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "99ac6647-2e56-4309-977e-0974f044c00e",
+      "name": "Webhook Historial",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        2400
+      ],
+      "webhookId": "97de9a32-cbb1-4f47-8abc-e54a0d93edbb",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REEMPLAZAR",
+          "name": "Peter MCP - Header Auth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Configuracion no secreta generada por scripts/generar_workflow.py\nconst SUPABASE_REST = 'https://TU-PROYECTO.supabase.co/rest/v1';\nconst NOMBRE_RE = /^[A-Za-z0-9][A-Za-z0-9_-]{2,62}$/;\nconst COLUMNAS = ['requerimiento_id','descripcion','referencia_normativa','prioridad','justificacion',\n  'metodo_validacion','dependencias_exclusiones','categoria','ejemplo_practico','criterios_validacion'];\nconst fail = (error) => [{ json: { valid: false, error } }];\nconst body = $input.first().json.body || {};\n\nif (typeof body.catalogo !== 'string' || !NOMBRE_RE.test(body.catalogo)) return fail('Nombre de catalogo invalido');\nconst catalogo = encodeURIComponent(body.catalogo);\n\nconst rid = body.requerimiento_id;\nif (typeof rid !== 'string' || !/^[A-Za-z0-9_-]{1,64}$/.test(rid)) return fail('requerimiento_id invalido');\nreturn [{ json: {\n  valid: true,\n  url: `${SUPABASE_REST}/requisitos_historial?catalogo=eq.${catalogo}&requerimiento_id=eq.${encodeURIComponent(rid)}`\n    + '&select=version,operacion,datos,registrado_en&order=version.desc&limit=100',\n} }];\n"
+      },
+      "id": "51d85665-ec6a-4a00-a539-e3a6cd209c98",
+      "name": "Validar Historial",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        2400
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "116700c3-e74c-41ee-a321-5f339edcbe73",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "6983e125-09a9-4358-af1f-11caba25da35",
+      "name": "Valido Historial",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        2400
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "af3c5026-5a5a-49b7-8216-3e8e41aba18c",
+      "name": "Supabase Historial",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        2300
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "REEMPLAZAR",
+          "name": "Supabase CatalogoRequisitos"
+        }
+      },
+      "onError": "continueErrorOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 400
+        },
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ error: $json.error }) }}"
+      },
+      "id": "7ba7bd1d-d006-4f3c-bebe-3822ce5329ae",
+      "name": "400 Historial",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        660,
+        2520
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 502
+        },
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ error: 'Supabase rechazo la operacion: ' + (($json.error && ($json.error.message || $json.error.description)) || 'sin detalle') }) }}"
+      },
+      "id": "a245369b-e48d-4eec-a429-6585925e78e5",
+      "name": "502 Historial",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        900,
+        2420
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Agrupa las filas devueltas por Supabase (una por item) en una sola respuesta.\nconst filas = $input.all().map((i) => i.json).filter((r) => r && r['version'] !== undefined);\nreturn [{ json: { versiones: filas } }];\n"
+      },
+      "id": "7a3f30ec-077d-412f-90d8-81912c637e9f",
+      "name": "Empaquetar Historial",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        900,
+        2240
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 200
+        },
+        "respondWith": "firstIncomingItem"
+      },
+      "id": "cd860549-f919-49f8-8236-3346af6322a8",
+      "name": "OK Historial",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1120,
+        2240
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook Listar Catalogos": {
+      "main": [
+        [
+          {
+            "node": "Validar Listar Catalogos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar Listar Catalogos": {
+      "main": [
+        [
+          {
+            "node": "Valido Listar Catalogos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valido Listar Catalogos": {
+      "main": [
+        [
+          {
+            "node": "Supabase Listar Catalogos",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "400 Listar Catalogos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Empaquetar Listar Catalogos": {
+      "main": [
+        [
+          {
+            "node": "OK Listar Catalogos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase Listar Catalogos": {
+      "main": [
+        [
+          {
+            "node": "Empaquetar Listar Catalogos",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "502 Listar Catalogos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook Crear Catalogo": {
+      "main": [
+        [
+          {
+            "node": "Validar Crear Catalogo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar Crear Catalogo": {
+      "main": [
+        [
+          {
+            "node": "Valido Crear Catalogo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valido Crear Catalogo": {
+      "main": [
+        [
+          {
+            "node": "Supabase Crear Catalogo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "400 Crear Catalogo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Empaquetar Crear Catalogo": {
+      "main": [
+        [
+          {
+            "node": "OK Crear Catalogo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase Crear Catalogo": {
+      "main": [
+        [
+          {
+            "node": "Empaquetar Crear Catalogo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "502 Crear Catalogo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook Estado Catalogo": {
+      "main": [
+        [
+          {
+            "node": "Validar Estado Catalogo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar Estado Catalogo": {
+      "main": [
+        [
+          {
+            "node": "Valido Estado Catalogo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valido Estado Catalogo": {
+      "main": [
+        [
+          {
+            "node": "Supabase Estado Catalogo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "400 Estado Catalogo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Empaquetar Estado Catalogo": {
+      "main": [
+        [
+          {
+            "node": "OK Estado Catalogo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase Estado Catalogo": {
+      "main": [
+        [
+          {
+            "node": "Empaquetar Estado Catalogo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "502 Estado Catalogo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook Subir": {
+      "main": [
+        [
+          {
+            "node": "Validar Subir",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar Subir": {
+      "main": [
+        [
+          {
+            "node": "Valido Subir",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valido Subir": {
+      "main": [
+        [
+          {
+            "node": "Supabase Subir",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "400 Subir",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase Subir": {
+      "main": [
+        [
+          {
+            "node": "OK Subir",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "502 Subir",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook Consultar": {
+      "main": [
+        [
+          {
+            "node": "Validar Consultar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar Consultar": {
+      "main": [
+        [
+          {
+            "node": "Valido Consultar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valido Consultar": {
+      "main": [
+        [
+          {
+            "node": "Supabase Consultar",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "400 Consultar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Empaquetar Consultar": {
+      "main": [
+        [
+          {
+            "node": "OK Consultar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase Consultar": {
+      "main": [
+        [
+          {
+            "node": "Empaquetar Consultar",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "502 Consultar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook Historial": {
+      "main": [
+        [
+          {
+            "node": "Validar Historial",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar Historial": {
+      "main": [
+        [
+          {
+            "node": "Valido Historial",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valido Historial": {
+      "main": [
+        [
+          {
+            "node": "Supabase Historial",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "400 Historial",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Empaquetar Historial": {
+      "main": [
+        [
+          {
+            "node": "OK Historial",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase Historial": {
+      "main": [
+        [
+          {
+            "node": "Empaquetar Historial",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "502 Historial",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}
